@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – SISTec IoT 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Share Tech Mono', monospace; background-color: #080d1a; color: #c0e8ff; margin: 0; }
+    .orbitron { font-family: 'Orbitron', monospace; }
+
+    body {
+      background-image:
+        linear-gradient(rgba(0,200,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,200,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: rgba(5, 12, 28, 0.95);
+      border-bottom: 1px solid rgba(0,220,255,0.2);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 20px rgba(0,200,255,0.1);
+    }
+
+    /* ── Cards ── */
+    .sensor-card {
+      background: rgba(8,18,40,0.9);
+      border: 1px solid rgba(0,220,255,0.2);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .sensor-card:hover { border-color: rgba(0,220,255,0.5); }
+    .sensor-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,220,255,0.05) 0%, transparent 60%);
+    }
+
+    .sensor-value {
+      font-family: 'Orbitron', monospace;
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, #00dcff, #00ffc8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(0 0 20px rgba(0,220,255,0.5));
+    }
+
+    .section-card {
+      background: rgba(8,18,40,0.9);
+      border: 1px solid rgba(0,220,255,0.15);
+      border-radius: 12px;
+    }
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: #00dcff;
+      opacity: 0.7;
+      text-transform: uppercase;
+    }
+
+    /* ── LCD Input ── */
+    .lcd-input {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(0,220,255,0.3);
+      color: #00ffc8;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.5rem;
+      letter-spacing: 0.15em;
+      outline: none;
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .lcd-input:focus {
+      border-color: #00ffc8;
+      box-shadow: 0 0 20px rgba(0,255,200,0.15);
+    }
+    .lcd-input::placeholder { color: rgba(0,220,255,0.3); }
+
+    .char-counter { font-size: 0.75rem; color: rgba(0,220,255,0.5); text-align: right; }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #00dcff, #00ffc8);
+      color: #060e20;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      padding: 12px 32px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-submit:hover {
+      box-shadow: 0 0 25px rgba(0,220,255,0.5);
+      transform: translateY(-1px);
+    }
+
+    /* ── Table ── */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: #00dcff;
+      opacity: 0.6;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0,220,255,0.15);
+    }
+    .data-table td {
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(0,220,255,0.07);
+      color: #b0d8f0;
+    }
+    .data-table tr:hover td { background: rgba(0,220,255,0.04); }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .temp-val { color: #ff9f43; font-weight: bold; }
+    .hum-val  { color: #00dcff; font-weight: bold; }
+    .sno      { color: rgba(0,220,255,0.4); }
+
+    .btn-delete {
+      background: rgba(255,50,80,0.1);
+      border: 1px solid rgba(255,50,80,0.3);
+      color: #ff5f7a;
+      font-size: 0.7rem;
+      font-family: 'Orbitron', monospace;
+      letter-spacing: 0.05em;
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-delete:hover {
+      background: rgba(255,50,80,0.25);
+      border-color: rgba(255,50,80,0.6);
+      box-shadow: 0 0 10px rgba(255,50,80,0.2);
+    }
+
+    .empty-state { text-align: center; color: rgba(0,220,255,0.3); padding: 40px; font-size: 0.85rem; }
+
+    /* ── Pulse dot ── */
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #00ffc8;
+      display: inline-block;
+      animation: pulse 2s ease-in-out infinite;
+      box-shadow: 0 0 8px rgba(0,255,200,0.6);
+    }
+    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.8); } }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; top: 20px; right: 20px;
+      padding: 12px 20px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      z-index: 9999;
+      animation: slideIn 0.3s ease;
+      border: 1px solid;
+    }
+    .toast-error { background: rgba(255,50,80,0.15); border-color: rgba(255,50,80,0.5); color: #ff5f7a; }
+    .toast-success { background: rgba(0,255,200,0.08); border-color: rgba(0,255,200,0.4); color: #00ffc8; }
+    @keyframes slideIn { from { transform: translateX(100px); opacity:0; } to { transform: translateX(0); opacity:1; } }
+
+    /* ── Logout ── */
+    .btn-logout {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: rgba(0,220,255,0.6);
+      border: 1px solid rgba(0,220,255,0.2);
+      padding: 6px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover { color: #00dcff; border-color: rgba(0,220,255,0.5); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <span class="pulse-dot"></span>
+      <span class="orbitron text-sm font-bold text-cyan-300 tracking-widest">SISTec IoT Application 2026</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="text-xs text-cyan-500">
+        👤 <span id="usernameDisplay" class="text-cyan-300">Loading...</span>
+      </span>
+      <a href="/auth/logout" class="btn-logout">LOGOUT</a>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- ── Section 1: Latest Sensor Values ── -->
+    <div>
+      <p class="section-title mb-4">// Section 01 — Live Sensor Readings</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Temperature Card -->
+        <div class="sensor-card p-8">
+          <div class="text-xs text-cyan-500 tracking-widest opacity-70 mb-4">TEMPERATURE</div>
+          <div class="sensor-value" id="tempValue">--</div>
+          <div class="text-cyan-400 text-2xl font-bold mt-1">°C</div>
+          <div class="mt-4 text-xs text-cyan-600" id="tempTime">-- : --</div>
+          <div class="text-xs text-cyan-700" id="tempDate">--/--/----</div>
+        </div>
+
+        <!-- Humidity Card -->
+        <div class="sensor-card p-8">
+          <div class="text-xs text-cyan-500 tracking-widest opacity-70 mb-4">HUMIDITY</div>
+          <div class="sensor-value" id="humValue">--</div>
+          <div class="text-cyan-400 text-2xl font-bold mt-1">%</div>
+          <div class="mt-4 text-xs text-cyan-600" id="humTime">-- : --</div>
+          <div class="text-xs text-cyan-700" id="humDate">--/--/----</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Section 2: LCD Text Control ── -->
+    <div>
+      <p class="section-title mb-4">// Section 02 — LCD Display Control</p>
+      <div class="section-card p-6">
+        <div class="mb-3 flex items-center justify-between">
+          <span class="text-xs text-cyan-500 opacity-70">Send text to 16x2 LCD display (max 16 chars)</span>
+          <span class="text-xs text-cyan-600">Current: <span id="currentLCD" class="text-cyan-400">Loading...</span></span>
+        </div>
+        <input
+          type="text"
+          id="lcdInput"
+          class="lcd-input"
+          maxlength="16"
+          placeholder="Type up to 16 chars..."
+          autocomplete="off"
+        />
+        <div class="char-counter mt-2">
+          <span id="charCount">0</span>/16 characters
+        </div>
+        <div class="mt-4 flex justify-end">
+          <button class="btn-submit" onclick="sendLCDText()">⬆ SEND TO LCD</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Section 3: Records Table ── -->
+    <div>
+      <p class="section-title mb-4">// Section 03 — Sensor Data Records</p>
+      <div class="section-card overflow-hidden">
+        <div class="p-4 border-b border-cyan-900 flex items-center justify-between">
+          <span class="text-xs text-cyan-600">All recorded sensor readings</span>
+          <button onclick="loadRecords()" class="text-xs text-cyan-500 hover:text-cyan-300 transition-colors">↻ Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>TEMPERATURE</th>
+                <th>HUMIDITY</th>
+                <th>TIME</th>
+                <th>DATE</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody">
+              <tr><td colspan="6" class="empty-state">Loading records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="text-center text-cyan-900 text-xs py-6 tracking-widest">
+    SISTec IoT Application 2026 · All rights reserved
+  </footer>
+
+  <script>
+    // ── On Load ──────────────────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadUser();
+      await loadLatest();
+      await loadRecords();
+      await loadCurrentLCD();
+
+      // Auto-refresh every 30 seconds
+      setInterval(() => { loadLatest(); loadRecords(); }, 30000);
+    });
+
+    // ── Load logged-in user ───────────────────────────────────────────────────
+    async function loadUser() {
+      try {
+        const res = await fetch('/auth/me');
+        if (!res.ok) { window.location.href = '/'; return; }
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('usernameDisplay').textContent = data.user.name;
+        } else {
+          window.location.href = '/';
+        }
+      } catch {
+        window.location.href = '/';
+      }
+    }
+
+    // ── Parse IST timestamp ───────────────────────────────────────────────────
+    function parseTimestamp(ts) {
+      if (!ts) return { time: '--:--', date: '--/--/----' };
+      // Format from server: "10:53:00 am, 09/05/2026" (en-IN locale)
+      const parts = ts.split(', ');
+      let timePart = '', datePart = '';
+      if (parts.length >= 2) {
+        timePart = parts[0].trim().toUpperCase();
+        const dp = parts[1].trim().split('/');
+        if (dp.length === 3) datePart = `${dp[0]}-${dp[1]}-${dp[2]}`;
+        else datePart = parts[1];
+      } else {
+        timePart = ts;
+      }
+      return { time: timePart, date: datePart };
+    }
+
+    // ── Load Latest Sensor Data ───────────────────────────────────────────────
+    async function loadLatest() {
+      try {
+        const res = await fetch('/api/latest');
+        const data = await res.json();
+        if (data.success && data.data) {
+          const r = data.data;
+          document.getElementById('tempValue').textContent = parseFloat(r.temperature).toFixed(1);
+          document.getElementById('humValue').textContent = parseFloat(r.humidity).toFixed(1);
+          const { time, date } = parseTimestamp(r.recorded_at);
+          document.getElementById('tempTime').textContent = time;
+          document.getElementById('tempDate').textContent = date;
+          document.getElementById('humTime').textContent = time;
+          document.getElementById('humDate').textContent = date;
+        }
+      } catch (e) {
+        console.error('Failed to load latest data', e);
+      }
+    }
+
+    // ── Load All Records ──────────────────────────────────────────────────────
+    async function loadRecords() {
+      try {
+        const res = await fetch('/api/records');
+        const data = await res.json();
+        const tbody = document.getElementById('recordsBody');
+
+        if (!data.success || !data.data || data.data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No records found. Data will appear here once your ESP8266 sends readings.</td></tr>';
+          return;
+        }
+
+        let html = '';
+        data.data.forEach((r, i) => {
+          const { time, date } = parseTimestamp(r.recorded_at);
+          html += `
+            <tr>
+              <td class="sno">${i + 1}</td>
+              <td class="temp-val">${parseFloat(r.temperature).toFixed(1)} °C</td>
+              <td class="hum-val">${parseFloat(r.humidity).toFixed(1)} %</td>
+              <td>${time}</td>
+              <td>${date}</td>
+              <td><button class="btn-delete" onclick="deleteRecord(${r.id})">DELETE</button></td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = html;
+      } catch (e) {
+        document.getElementById('recordsBody').innerHTML =
+          '<tr><td colspan="6" class="empty-state">Failed to load records.</td></tr>';
+      }
+    }
+
+    // ── Delete Record ─────────────────────────────────────────────────────────
+    async function deleteRecord(id) {
+      if (!confirm('Delete this record?')) return;
+      try {
+        const res = await fetch(`/api/records/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Record deleted.', 'success');
+          loadRecords();
+        }
+      } catch {
+        showToast('Delete failed.', 'error');
+      }
+    }
+
+    // ── LCD Text ──────────────────────────────────────────────────────────────
+    document.getElementById('lcdInput').addEventListener('input', function () {
+      document.getElementById('charCount').textContent = this.value.length;
+    });
+
+    async function loadCurrentLCD() {
+      try {
+        const res = await fetch('/api/lcd/current');
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('currentLCD').textContent = `"${data.text}"`;
+        }
+      } catch {}
+    }
+
+    async function sendLCDText() {
+      const text = document.getElementById('lcdInput').value.trim();
+      if (!text) { showToast('Please enter some text.', 'error'); return; }
+      try {
+        const res = await fetch('/api/lcd', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('LCD text saved!', 'success');
+          document.getElementById('currentLCD').textContent = `"${data.text}"`;
+          document.getElementById('lcdInput').value = '';
+          document.getElementById('charCount').textContent = '0';
+        } else {
+          showToast(data.message || 'Failed to save.', 'error');
+        }
+      } catch {
+        showToast('Server error.', 'error');
+      }
+    }
+
+    // ── Toast ─────────────────────────────────────────────────────────────────
+    function showToast(msg, type) {
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

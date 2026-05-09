@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register – SISTec IoT 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Share Tech Mono', monospace; }
+    .orbitron { font-family: 'Orbitron', monospace; }
+
+    body {
+      background-color: #0a0f1e;
+      background-image:
+        linear-gradient(rgba(0,255,200,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,200,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: rgba(10, 20, 40, 0.85);
+      border: 1px solid rgba(0,255,200,0.2);
+      box-shadow: 0 0 40px rgba(0,255,200,0.08), inset 0 0 40px rgba(0,0,0,0.4);
+    }
+
+    .glow-text {
+      text-shadow: 0 0 20px rgba(0,255,200,0.6), 0 0 40px rgba(0,255,200,0.3);
+    }
+
+    input {
+      background: rgba(0,255,200,0.05);
+      border: 1px solid rgba(0,255,200,0.25);
+      color: #e0fff8;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: rgba(0,255,200,0.7);
+      box-shadow: 0 0 12px rgba(0,255,200,0.2);
+    }
+    input::placeholder { color: rgba(0,255,200,0.3); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00ffc8, #00b8ff);
+      color: #0a0f1e;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(0,255,200,0.5);
+      transform: translateY(-1px);
+    }
+
+    .scanner-line {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00ffc8, transparent);
+      animation: scan 3s linear infinite;
+      opacity: 0.4;
+    }
+    @keyframes scan {
+      0% { top: 0; }
+      100% { top: 100%; }
+    }
+
+    .corner { position: absolute; width: 16px; height: 16px; border-color: #00ffc8; opacity: 0.6; }
+    .corner-tl { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+    .corner-tr { top: -1px; right: -1px; border-top: 2px solid; border-right: 2px solid; }
+    .corner-bl { bottom: -1px; left: -1px; border-bottom: 2px solid; border-left: 2px solid; }
+    .corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    .toast {
+      position: fixed; top: 20px; right: 20px;
+      padding: 12px 20px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      z-index: 999;
+      animation: slideIn 0.3s ease;
+      border: 1px solid;
+    }
+    .toast-error { background: rgba(255,50,80,0.15); border-color: rgba(255,50,80,0.5); color: #ff5f7a; }
+    .toast-success { background: rgba(0,255,200,0.1); border-color: rgba(0,255,200,0.4); color: #00ffc8; }
+    @keyframes slideIn { from { transform: translateX(100px); opacity:0; } to { transform: translateX(0); opacity:1; } }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+  <div class="w-full max-w-md">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <div class="text-xs tracking-[0.4em] text-cyan-400 opacity-60 mb-2">SISTEC · IOT · 2026</div>
+      <h1 class="orbitron text-3xl font-black text-cyan-300 glow-text">CREATE ACCOUNT</h1>
+      <p class="text-cyan-500 text-sm mt-2 opacity-70">Register to access the IoT dashboard</p>
+    </div>
+
+    <!-- Card -->
+    <div class="card rounded-lg p-8 relative overflow-hidden">
+      <div class="scanner-line"></div>
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+
+      <form id="registerForm" class="space-y-5">
+        <div>
+          <label class="block text-xs text-cyan-400 tracking-widest mb-2 opacity-80">FULL NAME</label>
+          <input type="text" id="name" placeholder="Your Name"
+            class="w-full px-4 py-3 rounded text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs text-cyan-400 tracking-widest mb-2 opacity-80">EMAIL ADDRESS</label>
+          <input type="email" id="email" placeholder="you@example.com"
+            class="w-full px-4 py-3 rounded text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs text-cyan-400 tracking-widest mb-2 opacity-80">PASSWORD</label>
+          <input type="password" id="password" placeholder="Min. 6 characters"
+            class="w-full px-4 py-3 rounded text-sm"/>
+        </div>
+        <button type="submit" class="btn-primary w-full py-3 rounded text-sm mt-2">
+          REGISTER →
+        </button>
+      </form>
+
+      <p class="text-center text-cyan-600 text-sm mt-6">
+        Already have an account?
+        <a href="/" class="text-cyan-300 hover:text-cyan-100 transition-colors">Login here</a>
+      </p>
+    </div>
+
+    <p class="text-center text-cyan-800 text-xs mt-6 tracking-widest">SISTec IoT Application 2026</p>
+  </div>
+
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!name || !email || !password) {
+        showToast('Please fill in all fields.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showToast('Password must be at least 6 characters.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Registered! Redirecting to login...', 'success');
+          setTimeout(() => window.location.href = '/', 1500);
+        } else {
+          showToast(data.message || 'Registration failed.', 'error');
+        }
+      } catch (err) {
+        showToast('Server error. Try again.', 'error');
+      }
+    });
+
+    function showToast(msg, type) {
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+  </script>
+</body>
+</html>
